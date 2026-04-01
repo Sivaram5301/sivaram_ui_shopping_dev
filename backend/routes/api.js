@@ -1,146 +1,175 @@
-const { Console } = require('console');
-const { Router } = require('express');
-var express = require('express');
-const { request } = require('http');
-const { data, get } = require('jquery');
-const { default: mongoose } = require('mongoose');
-const { send } = require('process');
-const { response } = require('../app');
+const express = require('express');
+const mongoose = require('mongoose');
 
-var router=express.Router();
+const router = express.Router();
+const User = mongoose.model('User');
+const Pinfo = mongoose.model('Pinfo');
 
-var User=mongoose.model('User');
-var Pinfo=mongoose.model('Pinfo');
-
-//api to post user info based on user schema
-
-router.post('/postProductInfo',(req,res)=>{
-    var body=req.body;
-    console.log(body);
-    var user=new Pinfo(body);
-    console.log(user);
-    user.save().then(data=>{
-        console.log(data);
-        res.status(200).send(data);
-    }).catch(err=>{
-        console.log(err);
-        res.status(500).send(err);
-    })
+function hasValidId(id) {
+    return mongoose.Types.ObjectId.isValid(id);
 }
 
-)
-router.post('/postInfo',(req,res)=>{
-    var body=req.body;
-    console.log(body);
-    var user=new User(body);
-    console.log(user);
-    user.save().then(data=>{
-        console.log(data);
-        res.status(200).send(data);
-    }).catch(err=>{
-        console.log(err);
-        res.status(500).send(err);
-    })
+function sendServerError(res, err) {
+    console.log(err);
+    res.status(500).send(err);
 }
 
-)
-router.get('/getUserInfo',(req,res)=>{
-User.find().then(data=>{
-    console.log(data)
-    res.status(200).send(data);
-
-}).catch(err=>{
-    console.log(err)
-    res.status(500).send(err)
-})
-})
-router.get('/getProductInfo',(req,res)=>{
-    Pinfo.find().then(data=>{
-        console.log(data)
-        res.status(200).send(data);
-    
-    }).catch(err=>{
-        console.log(err)
-        res.status(500).send(err)
-    })
-    })
-
-router.get('/getById/:id',(req,res)=>{
-    Pinfo.find({"_id":req.params.id}).then(data=>{
-        console.log(data)
-        res.status(200).send(data);
-}).catch(err=>{
-    console.log(err)
-    res.status(500).send(err)
-})
-})
-
-router.put('/updateDataById/:id',(req,res)=>{
-    var body=req.body;
-    Pinfo.updateOne({"_id":req.params.id},{$set:body}).then(data=>{
+router.post('/postProductInfo', async (req, res) => {
+    try {
+        const product = new Pinfo(req.body);
+        const data = await product.save();
         console.log(data);
-        res.status(200).send(data)
-    }).catch(err=>{
-        console.log(err);
-        res.status(500).send(err);
-    })
-})
-router.delete('/deleteDataById/:id',(req,res)=>{
-    Pinfo.deleteOne({'_id':req.params.id}).then(data=>{
         res.status(200).send(data);
-    }).catch(err=>{
-        res.status(200).send(err);
-    })
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
 
-})
-
-router.get('/getDataByProduct/:name',(req,res)=>{
-    Pinfo.find({"Product":req.params.name}).then(data=>{
-        console.log(data)
-        res.status(200).send(data);
-    }).catch(err=>{
-        console.log(err);
-        res.status(500).send(err);
-    })
-})
-router.put('/updateUserById/:id',(req,res)=>{
-    var body=req.body;
-    User.updateOne({"_id":req.params.id},{$set:body}).then(data=>{
+router.post('/postInfo', async (req, res) => {
+    try {
+        const user = new User(req.body);
+        const data = await user.save();
         console.log(data);
-        res.status(200).send(data)
-    }).catch(err=>{
-        console.log(err);
-        res.status(500).send(err);
-    })
-})
-router.delete('/deleteUserById/:id',(req,res)=>{
-    User.deleteOne({'_id':req.params.id}).then(data=>{
         res.status(200).send(data);
-    }).catch(err=>{
-        res.status(200).send(err);
-    })
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
 
-})
-
-router.get('/getById/:id',(req,res)=>{
-    User.find({"_id":req.params.id}).then(data=>{
-        console.log(data)
+router.get('/getUserInfo', async (req, res) => {
+    try {
+        const data = await User.find();
+        console.log(data);
         res.status(200).send(data);
-}).catch(err=>{
-    console.log(err)
-    res.status(500).send(err)
-})
-})
-router.get('/userData/:mail',(req,res)=>{
-    User.find({"Email":req.params.mail}).then(data=>{
-        console.log(data)
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.get('/getProductInfo', async (req, res) => {
+    try {
+        const data = await Pinfo.find();
+        console.log(data);
         res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
 
-    }).catch(err=>{
-        console.log(err)
-        res.status(500).send(err)
-    })
-})
+router.get('/getById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid product id' });
+    }
 
+    try {
+        const data = await Pinfo.findById(req.params.id);
+        console.log(data);
+        res.status(200).send(data ? [data] : []);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.get('/getProductById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid product id' });
+    }
+
+    try {
+        const data = await Pinfo.findById(req.params.id);
+        console.log(data);
+        res.status(200).send(data ? [data] : []);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.put('/updateDataById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid product id' });
+    }
+
+    try {
+        const data = await Pinfo.updateOne({ _id: req.params.id }, { $set: req.body });
+        console.log(data);
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.delete('/deleteDataById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid product id' });
+    }
+
+    try {
+        const data = await Pinfo.deleteOne({ _id: req.params.id });
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.get('/getDataByProduct/:name', async (req, res) => {
+    try {
+        const data = await Pinfo.find({ Product: req.params.name });
+        console.log(data);
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.put('/updateUserById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid user id' });
+    }
+
+    try {
+        const data = await User.updateOne({ _id: req.params.id }, { $set: req.body });
+        console.log(data);
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.delete('/deleteUserById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid user id' });
+    }
+
+    try {
+        const data = await User.deleteOne({ _id: req.params.id });
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.get('/getUserById/:id', async (req, res) => {
+    if (!hasValidId(req.params.id)) {
+        return res.status(400).send({ message: 'Invalid user id' });
+    }
+
+    try {
+        const data = await User.findById(req.params.id);
+        console.log(data);
+        res.status(200).send(data ? [data] : []);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
+
+router.get('/userData/:mail', async (req, res) => {
+    try {
+        const data = await User.find({ Email: req.params.mail });
+        console.log(data);
+        res.status(200).send(data);
+    } catch (err) {
+        sendServerError(res, err);
+    }
+});
 
 module.exports = router;

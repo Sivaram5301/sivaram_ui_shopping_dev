@@ -9,35 +9,38 @@ import { HelperService } from '../helper.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
-  myform!:FormGroup
-  data1:any
+  myform!: FormGroup
   
-  constructor(private _router:Router,private formbuilder:FormBuilder,private helperservice:HelperService) { }
+  constructor(private _router: Router, private formbuilder: FormBuilder, private helperservice: HelperService) { }
 
   ngOnInit(): void {
-    this.myform=this.formbuilder.group({
-      Email:'',
-      Password:''
-    })
+    this.myform = this.formbuilder.group({
+      Email: '',
+      Password: ''
+    });
 
   }
-  goto(){
-    this._router.navigate(['Signup'])
+  goto(): void {
+    this._router.navigate(['Signup']);
   }
-  submit(data:any){
-    if(data[0].Email== this.myform.value.Email && data[0].Password== this.myform.value.Password ){
-      this.helperservice.name=data[0].FirstName
-      this._router.navigate(['Home'])
-    }else{
-      alert('Invalid Details')
+  signin(): void {
+    const { Email, Password } = this.myform.value;
+
+    if (!Email || !Password) {
+      alert('Please enter your email and password');
+      return;
     }
-    
-    }
-  signin(){
-    this.helperservice.check(this.myform.value.Email).subscribe(data=>{
-      
-      this.data1=data
-      this.submit(this.data1)
-    })
+
+    this.helperservice.check(Email).subscribe((data: any) => {
+      const user = data[0];
+
+      if (user?.Password === Password) {
+        this.helperservice.name = user.FirstName;
+        this._router.navigate(['Home']);
+        return;
+      }
+
+      alert('Invalid Details');
+    });
   }
 }

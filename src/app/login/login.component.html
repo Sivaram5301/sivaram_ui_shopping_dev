@@ -2,7 +2,7 @@
 <mat-card>
   <mat-card-title class="text-center">Login</mat-card-title><br>
   <mat-card-content class="text-center">
-      <form [formGroup]="myform" #formData="ngForm">
+      <form [formGroup]="myform" (ngSubmit)="signin()">
           <div class="mb-3 row">
               <label for="staticEmail" class="col-sm-2 col-form-label">Email</label>
               <div class="col-sm-10">
@@ -16,14 +16,11 @@
               </div>
             </div> 
             
-            <button class="btn btn-primary" type="submit" (click)="signin()" >Login</button><br><br>
+            <button class="btn btn-primary" type="submit">Login</button><br><br>
            <p>New to Apple? 
              
-              <b style="color: rgb(71, 58, 195);" type="submit" [routerLink]="['Signup']"  (click)="goto()">Signup</b>
-            
-          
+              <button class="btn btn-link p-0 align-baseline fw-bold" style="color: rgb(71, 58, 195);" type="button" (click)="goto()">Signup</button>
+           </p>
       </form>
   </mat-card-content>
 </mat-card>
-<body>
-</body>

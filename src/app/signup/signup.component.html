@@ -1,12 +1,7 @@
-<body >
-  <div>
-
-  </div>
-  <div>
 <mat-card style="margin-top: 15%;">
     <mat-card-title class="text-center">Signup </mat-card-title><br>
     <mat-card-content class="text-center">
-        <form [formGroup]="myform" #formData="ngForm">
+        <form [formGroup]="myform" (ngSubmit)="submit()">
             <div class="mb-3 row">
                 <label for="staticEmail" class="col-sm-2 col-form-label">Email</label>
                 <div class="col-sm-10">
@@ -30,12 +25,10 @@
                 </div>
                 
                 </div>
-                <button class="btn btn-primary" type="submit" [disabled]="!formData.valid" (click)="submit() " (click)="move()">submit</button>
+                <button class="btn btn-primary" type="submit" [disabled]="myform.invalid">submit</button>
                 
 
                
         </form>
     </mat-card-content>
 </mat-card>
-</div>
-</body>

@@ -1,7 +1,7 @@
 <mat-card>
     <mat-card-title class="text-center">Signup </mat-card-title><br>
     <mat-card-content class="text-center">
-        <form [formGroup]="myform" #formData="ngForm">
+        <form [formGroup]="myform" (ngSubmit)="update()">
             <div class="mb-3 row">
                 <label for="staticEmail" class="col-sm-2 col-form-label">Email</label>
                 <div class="col-sm-10">
@@ -25,8 +25,8 @@
                 </div>
                 
                 </div>
-                <button class="btn btn-primary" type="submit" [disabled]="!formData.valid" (click)="update()">Update</button>
-                <button class="btn btn-primary" type="submit" [disabled]="!formData.valid" (click)="delete()">Delete</button>
+                <button class="btn btn-primary" type="submit">Update</button>
+                <button class="btn btn-primary" type="button" (click)="delete()">Delete</button>
 
                
         </form>

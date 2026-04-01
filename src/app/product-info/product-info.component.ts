@@ -9,28 +9,33 @@ import { HelperService } from '../helper.service';
   styleUrls: ['./product-info.component.scss']
 })
 export class ProductInfoComponent implements OnInit {
-  myform!:FormGroup
-  constructor(private _fb:FormBuilder,private _helperService:HelperService,private router:Router) {}
+  myform!: FormGroup
+  constructor(private _fb: FormBuilder, private _helperService: HelperService, private router: Router) {}
    
 
   ngOnInit(): void {
-    this._helperService.getContentData().subscribe(data=>{
+    this._helperService.getContentData().subscribe(data => {
       console.log(data)
     })
-    this.myform=this._fb.group({
-      Img:['',Validators.required],
-      Pname:['',Validators.required],
-      Price:['',Validators.required],
-      Features:['',Validators.required],
-      Product:['',Validators.required]
+    this.myform = this._fb.group({
+      Img: ['', Validators.required],
+      Pname: ['', Validators.required],
+      Price: ['', Validators.required],
+      Features: ['', Validators.required],
+      Product: ['', Validators.required]
     })
   }
-  submit() {
+  submit(): void {
+    if (this.myform.invalid) {
+      return;
+    }
+
     console.log(this.myform.value)
-    this._helperService.postContentData(this.myform.value).subscribe(data=>{
+    this._helperService.postContentData(this.myform.value).subscribe(data => {
       console.log(data)
-    })}
-  goto(){
+    })
+  }
+  goto(): void {
     this.router.navigate(['show'])
   }
 }
